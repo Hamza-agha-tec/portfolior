@@ -16,6 +16,7 @@ interface ComponentLibraryProps {
 const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
   const [selectedCategory, setSelectedCategory] = useState<ComponentCategory>(componentCategories[0]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('components');
 
   const filteredCategories = componentCategories
     .map(category => ({
@@ -27,21 +28,29 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
       ),
     }))
     .filter(category => category.variants.length > 0);
+
+  const displayedVariants = searchTerm
+    ? filteredCategories.flatMap(c => c.variants)
+    : selectedCategory.variants;
   
   return (
     <aside className="w-80 bg-white border-r flex flex-col">
        <div className="p-4 border-b">
-         <Tabs defaultValue="components" className="w-full">
+         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="components">Components</TabsTrigger>
             <TabsTrigger value="layers">Layers</TabsTrigger>
           </TabsList>
-          <TabsContent value="components" className="mt-0">
+        </Tabs>
+      </div>
+      
+      {activeTab === 'components' && (
+         <div className="flex flex-col flex-1 min-h-0">
             <div className='p-4 border-b'>
                <Input placeholder="Search components..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
            
-            <div className="p-4">
+            <div className="p-4 border-b">
               <div className="grid grid-cols-2 gap-2">
                 {componentCategories.map((category) => (
                   <button
@@ -49,22 +58,22 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
                     onClick={() => setSelectedCategory(category)}
                     className={cn(
                       "flex flex-col items-center justify-center p-2 border rounded-lg text-sm transition-all duration-150 aspect-square focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                      selectedCategory.name === category.name 
+                      selectedCategory.name === category.name && !searchTerm
                         ? 'bg-gray-900 text-white' 
                         : 'bg-gray-50 hover:bg-gray-100'
                     )}
                     aria-label={`Select ${category.name} category`}
                   >
                     <category.icon className="h-6 w-6 mb-2 stroke-1" />
-                    <span className="font-medium text-xs">{category.name}</span>
+                    <span className="font-medium text-xs text-center">{category.name}</span>
                   </button>
                 ))}
               </div>
             </div>
             
-            <ScrollArea className="flex-1 px-4">
-              <div className="space-y-2 pb-4">
-                {(searchTerm ? filteredCategories.flatMap(c => c.variants) : selectedCategory.variants).map((variant) => (
+            <ScrollArea className="flex-1">
+              <div className="p-4 space-y-2">
+                {displayedVariants.map((variant) => (
                    <div 
                     key={variant.name} 
                     className="flex items-center justify-between p-2 border rounded-lg bg-gray-50"
@@ -83,16 +92,21 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
                      </Button>
                    </div>
                 ))}
+                 {displayedVariants.length === 0 && (
+                  <div className="text-center text-gray-500 py-8">
+                    <p className="text-sm">No components found.</p>
+                  </div>
+                )}
               </div>
             </ScrollArea>
-          </TabsContent>
-          <TabsContent value="layers" className="p-4">
-            <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                <p className="text-sm font-semibold">Layers are not yet implemented.</p>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
+         </div>
+      )}
+
+      {activeTab === 'layers' && (
+        <div className="p-4 flex flex-col items-center justify-center h-full text-gray-500">
+            <p className="text-sm font-semibold">Layers are not yet implemented.</p>
+        </div>
+      )}
     </aside>
   );
 };
