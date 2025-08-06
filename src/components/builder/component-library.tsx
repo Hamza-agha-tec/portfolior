@@ -1,12 +1,18 @@
 import type { AvailableComponent, ComponentName } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Blocks, Image as ImageIcon, MessageSquareQuote, PanelTop, Waves, Contact } from 'lucide-react';
+import { Blocks, Image as ImageIcon, MessageSquareQuote, PanelTop, Waves, Contact, Sticker, Users, GalleryHorizontal, HelpCircle, DollarSign } from 'lucide-react';
 
 const availableComponents: AvailableComponent[] = [
   { name: 'Navbar', icon: PanelTop },
+  { name: 'Navbar-2', icon: PanelTop },
   { name: 'Hero', icon: ImageIcon },
   { name: 'Features', icon: Blocks },
   { name: 'Testimonials', icon: MessageSquareQuote },
+  { name: 'Pricing', icon: DollarSign },
+  { name: 'FAQ', icon: HelpCircle },
+  { name: 'Team', icon: Users },
+  { name: 'Gallery', icon: GalleryHorizontal },
+  { name: 'CTA', icon: Sticker },
   { name: 'Contact', icon: Contact },
   { name: 'Footer', icon: Waves },
 ];

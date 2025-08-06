@@ -11,6 +11,15 @@ export const getDefaultComponent = (type: SiteComponent['type']): SiteComponent 
           links: ['Home', 'About', 'Contact'],
         },
       };
+    case 'Navbar-2':
+      return {
+        ...baseProps,
+        props: {
+          logoText: 'Portfolior',
+          links: ['Products', 'Company', 'Resources', 'Blog'],
+          ctaText: 'Sign Up',
+        },
+      };
     case 'Hero':
       return {
         ...baseProps,
@@ -45,6 +54,68 @@ export const getDefaultComponent = (type: SiteComponent['type']): SiteComponent 
             ],
           },
         };
+    case 'Pricing':
+      return {
+        ...baseProps,
+        props: {
+          title: 'Find the perfect plan',
+          plans: [
+            { name: 'Basic', price: '$19', features: ['5 Projects', 'Basic Analytics', '24/7 Support'], buttonText: 'Choose Plan' },
+            { name: 'Pro', price: '$49', features: ['Unlimited Projects', 'Advanced Analytics', 'Priority Support', 'Custom Domain'], buttonText: 'Choose Plan', featured: true },
+            { name: 'Enterprise', price: 'Custom', features: ['All Pro features', 'Dedicated Account Manager', 'Enterprise-grade Security'], buttonText: 'Contact Us' },
+          ]
+        }
+      }
+    case 'FAQ':
+      return {
+        ...baseProps,
+        props: {
+          title: 'Frequently Asked Questions',
+          questions: [
+            { question: 'Is there a free trial?', answer: 'Yes, we offer a 14-day free trial on all our plans. No credit card required.' },
+            { question: 'Can I change my plan later?', answer: 'Absolutely! You can upgrade, downgrade, or cancel your plan at any time from your account dashboard.' },
+            { question: 'What payment methods do you accept?', answer: 'We accept all major credit cards, PayPal, and bank transfers for annual plans.' },
+            { question: 'Do you offer discounts for non-profits?', answer: 'Yes, we offer special discounts for non-profit organizations and educational institutions. Please contact us for more information.' },
+          ]
+        }
+      }
+    case 'Team':
+      return {
+        ...baseProps,
+        props: {
+          title: 'Meet Our Team',
+          members: [
+            { name: 'Alice Johnson', role: 'CEO & Founder', imageSrc: 'https://placehold.co/400x400' },
+            { name: 'Bob Williams', role: 'Head of Design', imageSrc: 'https://placehold.co/400x400' },
+            { name: 'Charlie Brown', role: 'Lead Developer', imageSrc: 'https://placehold.co/400x400' },
+            { name: 'Diana Prince', role: 'Marketing Director', imageSrc: 'https://placehold.co/400x400' },
+          ]
+        }
+      }
+    case 'Gallery':
+      return {
+        ...baseProps,
+        props: {
+          title: 'Our Work',
+          images: [
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 1' },
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 2' },
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 3' },
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 4' },
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 5' },
+            { src: 'https://placehold.co/600x400', alt: 'Gallery image 6' },
+          ]
+        }
+      }
+    case 'CTA':
+        return {
+            ...baseProps,
+            props: {
+                title: "Ready to get started?",
+                description: "Sign up today and start building the website of your dreams.",
+                buttonText: "Create your Account"
+            }
+        }
     case 'Contact':
       return {
         ...baseProps,

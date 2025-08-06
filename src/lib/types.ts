@@ -1,7 +1,18 @@
 import type { LucideProps } from "lucide-react";
 import type { ForwardRefExoticComponent, RefAttributes } from "react";
 
-export type ComponentName = 'Navbar' | 'Hero' | 'Features' | 'Testimonials' | 'Contact' | 'Footer';
+export type ComponentName = 
+  | 'Navbar' | 'Navbar-2'
+  | 'Hero' 
+  | 'Features' 
+  | 'Testimonials' 
+  | 'Contact' 
+  | 'Footer'
+  | 'Pricing'
+  | 'FAQ'
+  | 'Team'
+  | 'Gallery'
+  | 'CTA';
 
 export type SiteComponent = {
   id: string;
