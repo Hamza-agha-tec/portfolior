@@ -94,7 +94,13 @@ export default function BuilderPage() {
     <div className="flex flex-col h-screen bg-background font-body">
       <BuilderHeader device={device} onSetDevice={setDevice} />
       <div className="flex flex-1 overflow-hidden">
-        <ComponentLibrary onAddComponent={addComponent} />
+        <ComponentLibrary 
+          onAddComponent={addComponent}
+          components={components}
+          onSetComponents={setComponents}
+          selectedComponentId={selectedComponentId}
+          onSelectComponent={setSelectedComponentId}
+        />
         <main className="flex-1 overflow-y-auto bg-gray-100 shadow-inner">
           <PageCanvas
             components={components}

@@ -1,22 +1,28 @@
 'use client';
 import { useState } from 'react';
-import type { ComponentName, ComponentCategory } from '@/lib/types';
+import type { ComponentName, ComponentCategory, SiteComponent } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Plus } from 'lucide-react';
+import { GripVertical, Plus } from 'lucide-react';
 import { componentCategories } from '@/lib/component-categories';
 import { cn } from '@/lib/utils';
 
 interface ComponentLibraryProps {
   onAddComponent: (type: ComponentName) => void;
+  components: SiteComponent[];
+  onSetComponents: (components: SiteComponent[]) => void;
+  selectedComponentId: string | null;
+  onSelectComponent: (id: string) => void;
 }
 
-const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
+const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selectedComponentId, onSelectComponent }: ComponentLibraryProps) => {
   const [selectedCategory, setSelectedCategory] = useState<ComponentCategory>(componentCategories[0]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('components');
+  
+  const [draggedItem, setDraggedItem] = useState<SiteComponent | null>(null);
 
   const filteredCategories = componentCategories
     .map(category => ({
@@ -32,10 +38,32 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
   const displayedVariants = searchTerm
     ? filteredCategories.flatMap(c => c.variants)
     : selectedCategory.variants;
+
+  const handleDragStart = (component: SiteComponent) => {
+    setDraggedItem(component);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (targetComponent: SiteComponent) => {
+    if (!draggedItem || draggedItem.id === targetComponent.id) return;
+
+    const newComponents = [...components];
+    const draggedIndex = components.findIndex(c => c.id === draggedItem.id);
+    const targetIndex = components.findIndex(c => c.id === targetComponent.id);
+
+    newComponents.splice(draggedIndex, 1);
+    newComponents.splice(targetIndex, 0, draggedItem);
+    
+    onSetComponents(newComponents);
+    setDraggedItem(null);
+  };
   
   return (
     <aside className="w-80 bg-white border-r flex flex-col">
-       <div className="p-4 border-b">
+       <div className="p-4 border-b shrink-0">
          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="components">Components</TabsTrigger>
@@ -46,11 +74,11 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
       
       {activeTab === 'components' && (
          <div className="flex flex-col flex-1 min-h-0">
-            <div className='p-4 border-b'>
+            <div className='p-4 border-b shrink-0'>
                <Input placeholder="Search components..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
            
-            <div className="p-4 border-b">
+            <div className="p-4 border-b shrink-0">
               <div className="grid grid-cols-2 gap-2">
                 {componentCategories.map((category) => (
                   <button
@@ -103,9 +131,32 @@ const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
       )}
 
       {activeTab === 'layers' && (
-        <div className="p-4 flex flex-col items-center justify-center h-full text-gray-500">
-            <p className="text-sm font-semibold">Layers are not yet implemented.</p>
-        </div>
+        <ScrollArea className='flex-1'>
+          <div className="p-4 space-y-2">
+            <p className='text-xs text-gray-500 mb-4'>Drag and drop to reorder the components on your page.</p>
+             {components.map((component) => (
+              <div
+                key={component.id}
+                draggable
+                onDragStart={() => handleDragStart(component)}
+                onDragOver={handleDragOver}
+                onDrop={() => handleDrop(component)}
+                onClick={() => onSelectComponent(component.id)}
+                className={cn(
+                  'flex items-center p-2 border rounded-lg cursor-grab active:cursor-grabbing transition-all',
+                   draggedItem?.id === component.id ? 'opacity-50' : 'opacity-100',
+                   selectedComponentId === component.id ? 'bg-primary/10 border-primary' : 'bg-gray-50'
+                )}
+              >
+                <GripVertical className="h-5 w-5 text-gray-400 mr-2 shrink-0" />
+                <div className='flex-1'>
+                  <p className="font-semibold text-sm">{component.type}</p>
+                  <p className="text-xs text-gray-500">Component</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
       )}
     </aside>
   );
