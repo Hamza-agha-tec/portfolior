@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import type { SiteComponent } from '@/lib/types';
+import type { SiteComponent, ComponentName } from '@/lib/types';
 import { getDefaultComponent } from '@/lib/default-components';
 import BuilderHeader from '@/components/builder/builder-header';
 import ComponentLibrary from '@/components/builder/component-library';
@@ -61,9 +61,15 @@ export default function BuilderPage({ params }: { params: { id: string } }) {
     saveProject(updated);
   }
 
-  const addComponent = (type: SiteComponent['type']) => {
+  const addComponent = (type: ComponentName, index?: number) => {
     const newComponent = getDefaultComponent(type);
-    handleSetComponents(prev => [...prev, newComponent]);
+    const newComponents = [...components];
+    if (index !== undefined) {
+      newComponents.splice(index, 0, newComponent);
+    } else {
+      newComponents.push(newComponent);
+    }
+    handleSetComponents(newComponents);
     setSelectedComponentId(newComponent.id);
   };
   
@@ -154,6 +160,7 @@ export default function BuilderPage({ params }: { params: { id: string } }) {
             selectedComponentId={selectedComponentId}
             onSelectComponent={setSelectedComponentId}
             onRemoveComponent={removeComponent}
+            onAddComponent={addComponent}
             device={device}
             isPreviewing={isPreviewing}
           />

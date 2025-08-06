@@ -10,7 +10,7 @@ import { componentCategories } from '@/lib/component-categories';
 import { cn } from '@/lib/utils';
 
 interface ComponentLibraryProps {
-  onAddComponent: (type: ComponentName) => void;
+  onAddComponent: (type: ComponentName, index?: number) => void;
   components: SiteComponent[];
   onSetComponents: (components: SiteComponent[]) => void;
   selectedComponentId: string | null;
@@ -39,9 +39,14 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
     ? filteredCategories.flatMap(c => c.variants)
     : selectedCategory.variants;
 
-  const handleDragStart = (component: SiteComponent) => {
+  const handleLayerDragStart = (component: SiteComponent) => {
     setDraggedItem(component);
   };
+  
+  const handleComponentDragStart = (e: React.DragEvent<HTMLDivElement>, componentType: ComponentName) => {
+    e.dataTransfer.setData('componentType', componentType);
+    e.dataTransfer.effectAllowed = 'copy';
+  }
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -102,9 +107,11 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-2">
                 {displayedVariants.map((variant) => (
-                   <div 
+                   <div
                     key={variant.name} 
-                    className="flex items-center justify-between p-2 border rounded-lg bg-gray-50"
+                    draggable
+                    onDragStart={(e) => handleComponentDragStart(e, variant.name)}
+                    className="flex items-center justify-between p-2 border rounded-lg bg-gray-50 cursor-grab active:cursor-grabbing"
                   >
                     <div className="flex items-center gap-3">
                        <div className="bg-white p-1 rounded-md border">
@@ -138,7 +145,7 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
               <div
                 key={component.id}
                 draggable
-                onDragStart={() => handleDragStart(component)}
+                onDragStart={() => handleLayerDragStart(component)}
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(component)}
                 onClick={() => onSelectComponent(component.id)}
