@@ -26,3 +26,16 @@ export type AvailableComponent = {
 };
 
 export type Device = 'mobile' | 'tablet' | 'desktop';
+
+export interface ComponentVariant {
+  name: ComponentName;
+  displayName: string;
+  description: string;
+  icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
+}
+
+export interface ComponentCategory {
+  name: string;
+  icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
+  variants: ComponentVariant[];
+}

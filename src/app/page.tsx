@@ -64,8 +64,9 @@ export default function BuilderPage() {
           </div>
         </header>
         <div className="flex flex-1 overflow-hidden">
-           <aside className="w-64 bg-white border-r p-4 flex flex-col gap-4">
-            <Skeleton className="h-8 w-48 mb-2" />
+           <aside className="w-80 bg-white border-r p-4 flex flex-col gap-4">
+            <Skeleton className="h-8 w-full mb-2" />
+            <Skeleton className="h-10 w-full mb-2" />
             <div className="grid grid-cols-2 gap-2">
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />

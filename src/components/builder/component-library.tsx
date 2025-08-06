@@ -1,42 +1,77 @@
-import type { AvailableComponent, ComponentName } from '@/lib/types';
+'use client';
+import { useState } from 'react';
+import type { ComponentName, ComponentCategory } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Blocks, Image as ImageIcon, MessageSquareQuote, PanelTop, Waves, Contact, Sticker, Users, GalleryHorizontal, HelpCircle, DollarSign } from 'lucide-react';
-
-const availableComponents: AvailableComponent[] = [
-  { name: 'Navbar', icon: PanelTop },
-  { name: 'Navbar-2', icon: PanelTop },
-  { name: 'Hero', icon: ImageIcon },
-  { name: 'Features', icon: Blocks },
-  { name: 'Testimonials', icon: MessageSquareQuote },
-  { name: 'Pricing', icon: DollarSign },
-  { name: 'FAQ', icon: HelpCircle },
-  { name: 'Team', icon: Users },
-  { name: 'Gallery', icon: GalleryHorizontal },
-  { name: 'CTA', icon: Sticker },
-  { name: 'Contact', icon: Contact },
-  { name: 'Footer', icon: Waves },
-];
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Plus } from 'lucide-react';
+import { componentCategories } from '@/lib/component-categories';
+import { cn } from '@/lib/utils';
 
 interface ComponentLibraryProps {
   onAddComponent: (type: ComponentName) => void;
 }
 
 const ComponentLibrary = ({ onAddComponent }: ComponentLibraryProps) => {
+  const [selectedCategory, setSelectedCategory] = useState<ComponentCategory>(componentCategories[0]);
+  
   return (
-    <aside className="w-64 bg-white border-r p-4 flex flex-col gap-4">
-      <h2 className="text-lg font-semibold font-headline">Components</h2>
-      <ScrollArea className="flex-1 -mx-2">
-        <div className="px-2 grid grid-cols-2 gap-2">
-          {availableComponents.map(({ name, icon: Icon }) => (
+    <aside className="w-80 bg-white border-r flex flex-col">
+       <div className="p-4 border-b">
+         <Tabs defaultValue="components" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="components">Components</TabsTrigger>
+            <TabsTrigger value="layers" disabled>Layers</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className='p-4 border-b'>
+         <Input placeholder="Search components..." />
+      </div>
+     
+      <div className="p-4">
+        <div className="grid grid-cols-2 gap-2">
+          {componentCategories.map((category) => (
             <button
-              key={name}
-              onClick={() => onAddComponent(name)}
-              className="flex flex-col items-center justify-center p-3 border rounded-lg text-sm bg-gray-50 hover:bg-accent hover:text-accent-foreground hover:border-primary/50 transition-all duration-150 aspect-square focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-              aria-label={`Add ${name} component`}
+              key={category.name}
+              onClick={() => setSelectedCategory(category)}
+              className={cn(
+                "flex flex-col items-center justify-center p-2 border rounded-lg text-sm transition-all duration-150 aspect-square focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                selectedCategory.name === category.name 
+                  ? 'bg-gray-900 text-white' 
+                  : 'bg-gray-50 hover:bg-gray-100'
+              )}
+              aria-label={`Select ${category.name} category`}
             >
-              <Icon className="h-8 w-8 mb-2 stroke-1" />
-              <span className="font-medium">{name}</span>
+              <category.icon className="h-6 w-6 mb-2 stroke-1" />
+              <span className="font-medium text-xs">{category.name}</span>
             </button>
+          ))}
+        </div>
+      </div>
+      
+      <ScrollArea className="flex-1 px-4">
+        <div className="space-y-2 pb-4">
+          {selectedCategory.variants.map((variant) => (
+             <div 
+              key={variant.name} 
+              className="flex items-center justify-between p-2 border rounded-lg bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                 <div className="bg-white p-1 rounded-md border">
+                   <variant.icon className="h-5 w-5" />
+                 </div>
+                 <div>
+                   <p className="font-semibold text-sm">{variant.displayName}</p>
+                   <p className="text-xs text-gray-500">{variant.description}</p>
+                 </div>
+               </div>
+               <Button size="icon" className="h-8 w-8 shrink-0" onClick={() => onAddComponent(variant.name)}>
+                 <Plus className="h-4 w-4" />
+               </Button>
+             </div>
           ))}
         </div>
       </ScrollArea>
