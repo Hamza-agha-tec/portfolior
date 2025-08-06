@@ -7,12 +7,25 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { X } from 'lucide-react';
 import React from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface PropertiesPanelProps {
   component: SiteComponent | null;
   onUpdateProps: (id: string, newProps: Record<string, any>) => void;
   onDeselect: () => void;
 }
+
+const fontFamilies = [
+  { name: 'Inter', value: 'font-body' },
+  { name: 'Space Grotesk', value: 'font-headline' },
+  { name: 'Monospace', value: 'font-code' },
+];
+
+const fontSizes = [
+  "text-xs", "text-sm", "text-base", "text-lg", "text-xl", "text-2xl", 
+  "text-3xl", "text-4xl", "text-5xl", "text-6xl", "text-7xl", "text-8xl", "text-9xl"
+];
+
 
 const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPanelProps) => {
   if (!component) {
@@ -30,6 +43,10 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
     onUpdateProps(component.id, { [e.target.name]: e.target.value });
   };
   
+  const handleSelectChange = (key: string, value: string) => {
+     onUpdateProps(component.id, { [key]: value });
+  }
+
   const handleArrayChange = (index: number, field: string, value: string) => {
     const arrayName = field.split('.')[0];
     const propertyName = field.split('.')[1];
@@ -37,13 +54,57 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
     newArray[index] = { ...newArray[index], [propertyName]: value };
     onUpdateProps(component.id, { [arrayName]: newArray });
   };
+  
+  const renderField = (key: string, value: any, objKey?: string) => {
+    const currentKey = objKey ? `${objKey}.${key}`: key;
 
-  const renderField = (key: string, value: any) => {
+    // Font Family
+    if (key.toLowerCase().includes('fontfamily')) {
+       return (
+        <Select value={value} onValueChange={(newValue) => handleSelectChange(currentKey, newValue)}>
+          <SelectTrigger><SelectValue placeholder="Select font" /></SelectTrigger>
+          <SelectContent>
+            {fontFamilies.map(font => (
+              <SelectItem key={font.value} value={font.value}>{font.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+       )
+    }
+
+    // Font Size
+    if (key.toLowerCase().includes('fontsize')) {
+       return (
+        <Select value={value} onValueChange={(newValue) => handleSelectChange(currentKey, newValue)}>
+          <SelectTrigger><SelectValue placeholder="Select size" /></SelectTrigger>
+          <SelectContent>
+            {fontSizes.map(size => (
+              <SelectItem key={size} value={size}>{size.replace('text-', '')}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+       )
+    }
+    
+    // Color
+    if (key.toLowerCase().includes('color')) {
+      return (
+         <Input
+           id={`${component.id}-${currentKey}`}
+           name={currentKey}
+           type="color"
+           value={value || '#000000'}
+           onChange={handlePropChange}
+           className='h-10 p-1'
+         />
+       );
+    }
+    
     if (key.toLowerCase().includes('alt') || key.toLowerCase().includes('src')) {
       return (
         <Input
-          id={`${component.id}-${key}`}
-          name={key}
+          id={`${component.id}-${currentKey}`}
+          name={currentKey}
           type="text"
           value={value}
           onChange={handlePropChange}
@@ -53,8 +114,8 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
     if (typeof value === 'string' && (value.length > 80 || key.toLowerCase().includes('headline') || key.toLowerCase().includes('subheadline') || key.toLowerCase().includes('description') || key.toLowerCase().includes('quote'))) {
       return (
          <Textarea
-         id={`${component.id}-${key}`}
-         name={key}
+         id={`${component.id}-${currentKey}`}
+         name={currentKey}
          value={value}
          onChange={handlePropChange}
          rows={4}
@@ -64,8 +125,8 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
     if (typeof value === 'string') {
       return (
         <Input
-          id={`${component.id}-${key}`}
-          name={key}
+          id={`${component.id}-${currentKey}`}
+          name={currentKey}
           type="text"
           value={value}
           onChange={handlePropChange}
@@ -75,8 +136,8 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
     if (typeof value === 'number') {
       return (
         <Input
-          id={`${component.id}-${key}`}
-          name={key}
+          id={`${component.id}-${currentKey}`}
+          name={currentKey}
           type="number"
           value={value}
           onChange={handlePropChange}
@@ -99,7 +160,7 @@ const PropertiesPanel = ({ component, onUpdateProps, onDeselect }: PropertiesPan
                 Object.entries(item).map(([itemKey, itemValue]) => (
                   <div key={itemKey} className="space-y-1">
                      <Label htmlFor={`${component.id}-${key}-${index}-${itemKey}`} className="capitalize text-xs font-normal text-gray-500">{itemKey.replace(/([A-Z])/g, ' $1')}</Label>
-                     {renderField(`${key}[${index}].${itemKey}`, itemValue)}
+                     {renderField(itemKey, itemValue, `${key}[${index}]`)}
                   </div>
                 ))
                )}

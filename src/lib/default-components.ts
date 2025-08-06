@@ -25,7 +25,13 @@ export const getDefaultComponent = (type: SiteComponent['type']): SiteComponent 
         ...baseProps,
         props: {
           headline: 'Build Stunning Websites,\nEffortlessly',
+          headlineColor: '#111827',
+          headlineFontFamily: 'font-headline',
+          headlineFontSize: 'text-6xl',
           subheadline: 'The last website builder you will ever need. Create a beautiful portfolio, landing page, or online store with our pre-built components.',
+          subheadlineColor: '#4b5563',
+          subheadlineFontFamily: 'font-body',
+          subheadlineFontSize: 'text-xl',
           ctaText: 'Get Started for Free',
           imageSrc: 'https://placehold.co/1200x800',
           imageAlt: 'Hero image placeholder',

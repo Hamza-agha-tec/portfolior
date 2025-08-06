@@ -1,20 +1,40 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface HeroProps {
   headline: string;
+  headlineColor: string;
+  headlineFontFamily: string;
+  headlineFontSize: string;
   subheadline: string;
+  subheadlineColor: string;
+  subheadlineFontFamily: string;
+  subheadlineFontSize: string;
   ctaText: string;
   imageSrc: string;
   imageAlt: string;
 }
 
-const HeroSection = ({ headline, subheadline, ctaText, imageSrc, imageAlt }: HeroProps) => (
+const HeroSection = ({ 
+  headline, headlineColor, headlineFontFamily, headlineFontSize,
+  subheadline, subheadlineColor, subheadlineFontFamily, subheadlineFontSize,
+  ctaText, imageSrc, imageAlt 
+}: HeroProps) => (
   <section className="bg-white">
     <div className="container mx-auto px-6 py-20 text-center">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl md:text-6xl font-bold font-headline text-gray-900 !leading-tight mb-4" dangerouslySetInnerHTML={{ __html: headline.replace(/\n/g, '<br />') }} />
-        <p className="text-lg md:text-xl text-gray-600 mb-8">{subheadline}</p>
+        <h1 
+          className={cn("font-bold !leading-tight mb-4", headlineFontFamily, headlineFontSize)}
+          style={{ color: headlineColor }}
+          dangerouslySetInnerHTML={{ __html: headline.replace(/\n/g, '<br />') }} 
+        />
+        <p 
+          className={cn("mb-8", subheadlineFontFamily, subheadlineFontSize)}
+          style={{ color: subheadlineColor }}
+        >
+          {subheadline}
+        </p>
         <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg px-8 py-6">
           {ctaText}
         </Button>

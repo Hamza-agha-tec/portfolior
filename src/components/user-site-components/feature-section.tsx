@@ -1,5 +1,6 @@
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface Feature {
   title: string;
@@ -25,7 +26,7 @@ const FeatureSection = ({ title, features }: FeatureProps) => (
                 <CheckCircle className="h-8 w-8 text-primary" />
               </div>
               <CardTitle className="font-headline text-xl">{feature.title}</CardTitle>
-              <CardDescription className="mt-2 text-base">{feature.description}</CardDescription>
+              <CardDescription className="mt-2 text-base text-gray-600">{feature.description}</CardDescription>
             </CardHeader>
           </Card>
         ))}

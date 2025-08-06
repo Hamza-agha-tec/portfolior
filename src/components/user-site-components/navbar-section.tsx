@@ -1,4 +1,6 @@
 import { Rocket } from 'lucide-react';
+import * as React from 'react';
+
 interface NavbarProps {
     logoText: string;
     links: string[];
@@ -47,6 +49,3 @@ const NavbarSection = ({ logoText, links }: NavbarProps) => {
 };
 
 export default NavbarSection;
-
-// This needs to be imported for the state to work
-import * as React from 'react';
