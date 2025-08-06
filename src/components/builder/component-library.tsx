@@ -23,6 +23,7 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
   const [activeTab, setActiveTab] = useState('components');
   
   const [draggedItem, setDraggedItem] = useState<SiteComponent | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const filteredCategories = componentCategories
     .map(category => ({
@@ -39,7 +40,9 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
     ? filteredCategories.flatMap(c => c.variants)
     : selectedCategory.variants;
 
-  const handleLayerDragStart = (component: SiteComponent) => {
+  const handleLayerDragStart = (e: React.DragEvent<HTMLDivElement>, component: SiteComponent) => {
+    e.dataTransfer.setData('componentId', component.id);
+    e.dataTransfer.effectAllowed = 'move';
     setDraggedItem(component);
   };
   
@@ -48,24 +51,40 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
     e.dataTransfer.effectAllowed = 'copy';
   }
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleLayerDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
     e.preventDefault();
+    if (draggedItem) {
+        setDropIndex(index);
+    }
   };
 
-  const handleDrop = (targetComponent: SiteComponent) => {
-    if (!draggedItem || draggedItem.id === targetComponent.id) return;
+  const handleLayerDragLeave = () => {
+    setDropIndex(null);
+  }
 
-    const newComponents = [...components];
-    const draggedIndex = components.findIndex(c => c.id === draggedItem.id);
-    const targetIndex = components.findIndex(c => c.id === targetComponent.id);
-
-    newComponents.splice(draggedIndex, 1);
-    newComponents.splice(targetIndex, 0, draggedItem);
+  const handleLayerDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const movedComponentId = e.dataTransfer.getData('componentId');
     
-    onSetComponents(newComponents);
+    if (movedComponentId && dropIndex !== null) {
+        const draggedIndex = components.findIndex(c => c.id === movedComponentId);
+        if (draggedIndex === -1) return;
+
+        const newComponents = [...components];
+        const [movedItem] = newComponents.splice(draggedIndex, 1);
+        
+        const adjustedTargetIndex = draggedIndex < dropIndex ? dropIndex - 1 : dropIndex;
+
+        newComponents.splice(adjustedTargetIndex, 0, movedItem);
+        onSetComponents(newComponents);
+    }
+
     setDraggedItem(null);
+    setDropIndex(null);
   };
   
+  const DropIndicator = () => <div className="h-1 bg-blue-500 rounded-full my-1" />;
+
   return (
     <aside className="w-80 bg-white border-r flex flex-col">
        <div className="p-4 border-b shrink-0">
@@ -83,7 +102,7 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
                <Input placeholder="Search components..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
            
-            <div className="p-4 border-b shrink-0 " style={{overflowY: "auto", height:'65vh'}}>
+            <div className="p-4 border-b shrink-0 " style={{overflowY: "auto", height:'40vh'}}>
               <div className="grid grid-cols-2 gap-2">
                 {componentCategories.map((category) => (
                   <button
@@ -139,29 +158,38 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
 
       {activeTab === 'layers' && (
         <ScrollArea className='flex-1'>
-          <div className="p-4 space-y-2">
+          <div 
+            className="p-4 space-y-1"
+            onDragOver={(e) => handleLayerDragOver(e, components.length)}
+            onDragLeave={handleLayerDragLeave}
+            onDrop={handleLayerDrop}
+          >
             <p className='text-xs text-gray-500 mb-4'>Drag and drop to reorder the components on your page.</p>
-             {components.map((component) => (
-              <div
-                key={component.id}
-                draggable
-                onDragStart={() => handleLayerDragStart(component)}
-                onDragOver={handleDragOver}
-                onDrop={() => handleDrop(component)}
-                onClick={() => onSelectComponent(component.id)}
-                className={cn(
-                  'flex items-center p-2 border rounded-lg cursor-grab active:cursor-grabbing transition-all',
-                   draggedItem?.id === component.id ? 'opacity-50' : 'opacity-100',
-                   selectedComponentId === component.id ? 'bg-primary/10 border-primary' : 'bg-gray-50'
-                )}
-              >
-                <GripVertical className="h-5 w-5 text-gray-400 mr-2 shrink-0" />
-                <div className='flex-1'>
-                  <p className="font-semibold text-sm">{component.type}</p>
-                  <p className="text-xs text-gray-500">Component</p>
+             {components.map((component, index) => (
+              <div key={component.id}>
+                {dropIndex === index && <DropIndicator />}
+                <div
+                  draggable
+                  onDragStart={(e) => handleLayerDragStart(e, component)}
+                  onDragOver={(e) => handleLayerDragOver(e, index)}
+                  onDragLeave={handleLayerDragLeave}
+                  onDrop={handleLayerDrop}
+                  onClick={() => onSelectComponent(component.id)}
+                  className={cn(
+                    'flex items-center p-2 border rounded-lg cursor-grab active:cursor-grabbing transition-all',
+                     draggedItem?.id === component.id ? 'opacity-50' : 'opacity-100',
+                     selectedComponentId === component.id ? 'bg-primary/10 border-primary' : 'bg-gray-50'
+                  )}
+                >
+                  <GripVertical className="h-5 w-5 text-gray-400 mr-2 shrink-0" />
+                  <div className='flex-1'>
+                    <p className="font-semibold text-sm">{component.type}</p>
+                    <p className="text-xs text-gray-500">Component</p>
+                  </div>
                 </div>
               </div>
             ))}
+            {dropIndex === components.length && <DropIndicator />}
           </div>
         </ScrollArea>
       )}
