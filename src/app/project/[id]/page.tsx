@@ -150,6 +150,7 @@ export default function BuilderPage({ params }: { params: { id: string } }) {
         <main className="flex-1 overflow-y-auto bg-gray-100 shadow-inner">
           <PageCanvas
             components={components}
+            onSetComponents={handleSetComponents}
             selectedComponentId={selectedComponentId}
             onSelectComponent={setSelectedComponentId}
             onRemoveComponent={removeComponent}
