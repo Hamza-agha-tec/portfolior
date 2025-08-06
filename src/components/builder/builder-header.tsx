@@ -1,0 +1,50 @@
+import { Eye, Rocket, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+
+const BuilderHeader = () => {
+  return (
+    <header className="flex items-center justify-between px-4 py-2 bg-white border-b z-10 shadow-sm shrink-0">
+      <div className="flex items-center gap-2">
+          <Rocket className="h-7 w-7 text-primary" />
+          <h1 className="text-2xl font-bold font-headline text-gray-800">Portfolior</h1>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+          <Eye className="mr-2 h-4 w-4" />
+          Preview
+        </Button>
+        <Button size="sm" className='bg-accent text-accent-foreground hover:bg-accent/90'>
+          <Rocket className="mr-2 h-4 w-4" />
+          Publish
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Avatar className="cursor-pointer h-9 w-9">
+              <AvatarImage src="https://placehold.co/40x40" alt="User avatar" data-ai-hint="person" />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Logout</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+};
+
+export default BuilderHeader;
