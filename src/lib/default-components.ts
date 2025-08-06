@@ -45,6 +45,17 @@ export const getDefaultComponent = (type: SiteComponent['type']): SiteComponent 
             ],
           },
         };
+    case 'Contact':
+      return {
+        ...baseProps,
+        props: {
+          title: 'Get In Touch',
+          description: "We'd love to hear from you. Whether you have a question about features, trials, pricing, or anything else, our team is ready to answer all your questions.",
+          email: 'hello@portfolior.com',
+          phone: '+1 (555) 123-4567',
+          buttonText: 'Send Message'
+        }
+      }
     case 'Footer':
         return {
             ...baseProps,

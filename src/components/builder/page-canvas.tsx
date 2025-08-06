@@ -1,13 +1,21 @@
-import type { SiteComponent } from '@/lib/types';
+import type { SiteComponent, Device } from '@/lib/types';
 import RenderComponent from '@/components/builder/render-component';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface PageCanvasProps {
   components: SiteComponent[];
   selectedComponentId: string | null;
   onSelectComponent: (id: string) => void;
   onRemoveComponent: (id: string) => void;
+  device: Device;
+}
+
+const deviceWidths: Record<Device, string> = {
+    mobile: '375px',
+    tablet: '768px',
+    desktop: '100%',
 }
 
 const PageCanvas = ({
@@ -15,49 +23,57 @@ const PageCanvas = ({
   selectedComponentId,
   onSelectComponent,
   onRemoveComponent,
+  device,
 }: PageCanvasProps) => {
   return (
-    <div className="p-2 sm:p-4 md:p-8 lg:p-12 h-full">
-      <div className="max-w-7xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden">
+    <div className="p-2 sm:p-4 md:p-8 lg:p-12 h-full flex justify-center">
+        <div 
+          className="mx-auto bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 ease-in-out"
+          style={{ width: deviceWidths[device], maxWidth: '100%' }}
+        >
         {components.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-96 text-gray-500">
             <p className="text-lg font-semibold">Your Page is Empty</p>
             <p className="text-sm">Add components from the left panel to get started.</p>
           </div>
         ) : (
-          components.map(component => (
-            <div
-              key={component.id}
-              onClick={() => onSelectComponent(component.id)}
-              className={`relative group cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors duration-200 focus-within:border-primary ${
-                selectedComponentId === component.id ? '!border-primary shadow-inner' : ''
-              }`}
-            >
-              <RenderComponent component={component} />
-              
-              <div className="absolute top-2 left-2 flex items-center gap-1 bg-white border rounded-full px-3 py-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs text-gray-700 shadow-sm">
-                {component.type}
-              </div>
+          <div className={cn("transform scale-100", device !== 'desktop' && 'overflow-x-hidden')}>
+            <div className={cn(device !== 'desktop' ? `w-[${deviceWidths.desktop}]` : 'w-full')}>
+              {components.map(component => (
+                <div
+                  key={component.id}
+                  onClick={() => onSelectComponent(component.id)}
+                  className={`relative group cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors duration-200 focus-within:border-primary ${
+                    selectedComponentId === component.id ? '!border-primary shadow-inner' : ''
+                  }`}
+                >
+                  <RenderComponent component={component} />
+                  
+                  <div className="absolute top-2 left-2 flex items-center gap-1 bg-white border rounded-full px-3 py-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs text-gray-700 shadow-sm">
+                    {component.type}
+                  </div>
 
-              {selectedComponentId === component.id && (
-                <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onRemoveComponent(component.id);
-                    }}
-                    aria-label={`Remove ${component.type} component`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {selectedComponentId === component.id && (
+                    <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveComponent(component.id);
+                        }}
+                        aria-label={`Remove ${component.type} component`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                   <div className="pointer-events-none absolute inset-0 group-hover:bg-primary/5 transition-colors duration-200" />
                 </div>
-              )}
-               <div className="pointer-events-none absolute inset-0 group-hover:bg-primary/5 transition-colors duration-200" />
+              ))}
             </div>
-          ))
+          </div>
         )}
       </div>
     </div>

@@ -4,6 +4,7 @@ import NavbarSection from '@/components/user-site-components/navbar-section';
 import FeatureSection from '@/components/user-site-components/feature-section';
 import TestimonialSection from '@/components/user-site-components/testimonial-section';
 import FooterSection from '@/components/user-site-components/footer-section';
+import ContactSection from '@/components/user-site-components/contact-section';
 
 interface RenderComponentProps {
   component: SiteComponent;
@@ -22,6 +23,8 @@ const RenderComponent = ({ component }: RenderComponentProps) => {
       return <div className={wrapperClassName}><FeatureSection {...component.props} /></div>;
     case 'Testimonials':
       return <div className={wrapperClassName}><TestimonialSection {...component.props} /></div>;
+    case 'Contact':
+      return <div className={wrapperClassName}><ContactSection {...component.props} /></div>;
     case 'Footer':
         return <div className={wrapperClassName}><FooterSection {...component.props} /></div>;
     default:

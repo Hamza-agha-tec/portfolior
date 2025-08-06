@@ -8,11 +8,13 @@ import ComponentLibrary from '@/components/builder/component-library';
 import PageCanvas from '@/components/builder/page-canvas';
 import PropertiesPanel from '@/components/builder/properties-panel';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { Device } from '@/lib/types';
 
 export default function BuilderPage() {
   const [components, setComponents] = useState<SiteComponent[]>([]);
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  const [device, setDevice] = useState<Device>('desktop');
 
   useEffect(() => {
     setIsMounted(true);
@@ -89,7 +91,7 @@ export default function BuilderPage() {
 
   return (
     <div className="flex flex-col h-screen bg-background font-body">
-      <BuilderHeader />
+      <BuilderHeader device={device} onSetDevice={setDevice} />
       <div className="flex flex-1 overflow-hidden">
         <ComponentLibrary onAddComponent={addComponent} />
         <main className="flex-1 overflow-y-auto bg-gray-100 shadow-inner">
@@ -98,6 +100,7 @@ export default function BuilderPage() {
             selectedComponentId={selectedComponentId}
             onSelectComponent={setSelectedComponentId}
             onRemoveComponent={removeComponent}
+            device={device}
           />
         </main>
         <PropertiesPanel
