@@ -10,6 +10,7 @@ interface PageCanvasProps {
   onSelectComponent: (id: string) => void;
   onRemoveComponent: (id: string) => void;
   device: Device;
+  isPreviewing: boolean;
 }
 
 const deviceWidths: Record<Device, string> = {
@@ -24,6 +25,7 @@ const PageCanvas = ({
   onSelectComponent,
   onRemoveComponent,
   device,
+  isPreviewing
 }: PageCanvasProps) => {
   return (
     <div className="p-2 sm:p-4 md:p-8 lg:p-12 h-full flex justify-center">
@@ -42,34 +44,40 @@ const PageCanvas = ({
               {components.map(component => (
                 <div
                   key={component.id}
-                  onClick={() => onSelectComponent(component.id)}
-                  className={`relative group cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors duration-200 focus-within:border-primary ${
-                    selectedComponentId === component.id ? '!border-primary shadow-inner' : ''
-                  }`}
-                >
-                  <RenderComponent component={component} />
-                  
-                  <div className="absolute top-2 left-2 flex items-center gap-1 bg-white border rounded-full px-3 py-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs text-gray-700 shadow-sm">
-                    {component.type}
-                  </div>
-
-                  {selectedComponentId === component.id && (
-                    <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRemoveComponent(component.id);
-                        }}
-                        aria-label={`Remove ${component.type} component`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                  onClick={() => !isPreviewing && onSelectComponent(component.id)}
+                  className={cn(
+                    'relative group',
+                    !isPreviewing && 'cursor-pointer border-2 border-transparent hover:border-primary/50 transition-colors duration-200 focus-within:border-primary',
+                    !isPreviewing && selectedComponentId === component.id ? '!border-primary shadow-inner' : ''
                   )}
-                   <div className="pointer-events-none absolute inset-0 group-hover:bg-primary/5 transition-colors duration-200" />
+                >
+                  <RenderComponent component={component} isPreviewing={isPreviewing} />
+                  
+                  {!isPreviewing && (
+                    <>
+                      <div className="absolute top-2 left-2 flex items-center gap-1 bg-white border rounded-full px-3 py-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs text-gray-700 shadow-sm">
+                        {component.type}
+                      </div>
+
+                      {selectedComponentId === component.id && (
+                        <div className="absolute top-2 right-2 flex items-center gap-1 z-10">
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemoveComponent(component.id);
+                            }}
+                            aria-label={`Remove ${component.type} component`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
+                       <div className="pointer-events-none absolute inset-0 group-hover:bg-primary/5 transition-colors duration-200" />
+                    </>
+                  )}
                 </div>
               ))}
             </div>

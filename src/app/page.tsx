@@ -9,12 +9,14 @@ import PageCanvas from '@/components/builder/page-canvas';
 import PropertiesPanel from '@/components/builder/properties-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Device } from '@/lib/types';
+import PreviewView from '@/components/builder/preview-view';
 
 export default function BuilderPage() {
   const [components, setComponents] = useState<SiteComponent[]>([]);
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [device, setDevice] = useState<Device>('desktop');
+  const [isPreviewing, setIsPreviewing] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -90,9 +92,23 @@ export default function BuilderPage() {
     );
   }
 
+  if (isPreviewing) {
+    return (
+      <PreviewView 
+        components={components} 
+        device={device} 
+        onExitPreview={() => setIsPreviewing(false)} 
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col h-screen bg-background font-body">
-      <BuilderHeader device={device} onSetDevice={setDevice} />
+      <BuilderHeader 
+        device={device} 
+        onSetDevice={setDevice} 
+        onPreview={() => setIsPreviewing(true)}
+      />
       <div className="flex flex-1 overflow-hidden">
         <ComponentLibrary 
           onAddComponent={addComponent}
@@ -108,6 +124,7 @@ export default function BuilderPage() {
             onSelectComponent={setSelectedComponentId}
             onRemoveComponent={removeComponent}
             device={device}
+            isPreviewing={isPreviewing}
           />
         </main>
         <PropertiesPanel

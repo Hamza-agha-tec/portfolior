@@ -78,7 +78,7 @@ const ComponentLibrary = ({ onAddComponent, components, onSetComponents, selecte
                <Input placeholder="Search components..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
            
-            <div className="p-4 border-b shrink-0">
+            <div className="p-4 border-b shrink-0 " style={{overflowY: "auto", height:'65vh'}}>
               <div className="grid grid-cols-2 gap-2">
                 {componentCategories.map((category) => (
                   <button

@@ -11,14 +11,16 @@ import FAQSection from '@/components/user-site-components/faq-section';
 import TeamSection from '@/components/user-site-components/team-section';
 import GallerySection from '@/components/user-site-components/gallery-section';
 import CTASection from '@/components/user-site-components/cta-section';
+import { cn } from '@/lib/utils';
 
 interface RenderComponentProps {
   component: SiteComponent;
+  isPreviewing: boolean;
 }
 
-const RenderComponent = ({ component }: RenderComponentProps) => {
-  // Add a pointer-events-none class to make sure clicks pass through to the canvas overlay
-  const wrapperClassName = "pointer-events-none"; 
+const RenderComponent = ({ component, isPreviewing }: RenderComponentProps) => {
+  // Add a pointer-events-none class to make sure clicks pass through to the canvas overlay, unless in preview mode
+  const wrapperClassName = cn(!isPreviewing && "pointer-events-none"); 
 
   switch (component.type) {
     case 'Navbar':

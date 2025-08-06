@@ -14,9 +14,10 @@ import { cn } from '@/lib/utils';
 interface BuilderHeaderProps {
     device: Device;
     onSetDevice: (device: Device) => void;
+    onPreview: () => void;
 }
 
-const BuilderHeader = ({ device, onSetDevice }: BuilderHeaderProps) => {
+const BuilderHeader = ({ device, onSetDevice, onPreview }: BuilderHeaderProps) => {
   return (
     <header className="flex items-center justify-between px-4 py-2 bg-white border-b z-10 shadow-sm shrink-0">
       <div className="flex items-center gap-2">
@@ -37,7 +38,7 @@ const BuilderHeader = ({ device, onSetDevice }: BuilderHeaderProps) => {
       </div>
 
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+        <Button variant="outline" size="sm" className="hidden sm:inline-flex" onClick={onPreview}>
           <Eye className="mr-2 h-4 w-4" />
           Preview
         </Button>
