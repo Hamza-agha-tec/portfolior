@@ -96,7 +96,8 @@ export default function BuilderPage() {
     return (
       <PreviewView 
         components={components} 
-        device={device} 
+        device={device}
+        onSetDevice={setDevice}
         onExitPreview={() => setIsPreviewing(false)} 
       />
     );
